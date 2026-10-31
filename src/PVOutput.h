@@ -88,6 +88,13 @@ public:
     /// Should be called at a specific interval given by \ref PVOutput::getStatusInterval
     void sendData()
     {
+        if (!WiFi.isConnected())
+        {
+            RS_DEBUGLN(F("[PVO] No WiFi, skipping power data"));
+            notify(F("No WiFi, could not send power data"));
+            return;
+        }
+
         // Send power data
         struct tm time = _time.getTmTime();
         const bool success = sendPowerData(
@@ -155,6 +162,13 @@ public:
     /// Tries to get the status interval from PVOutput and if it is valid syncs the time and sets _started true
     void start()
     {
+        if (!WiFi.isConnected())
+        {
+            _started = false;
+            notify(F("Waiting for WiFi"));
+            return;
+        }
+
         RS_DEBUGLN(F("[PVO] Starting"));
         notify(F("Starting"));
         // Try to get the status interval which can't be 0
@@ -197,11 +211,13 @@ public:
         }
         else
         {
-            if (_secondsPassed)
+            // Don't retry every second, a failing request can block for several seconds
+            ++_secondsPassed;
+            if (WiFi.isConnected() && _secondsPassed >= START_RETRY_INTERVAL)
             {
                 _secondsPassed = 0;
+                start();
             }
-            start();
         }
     }
 
@@ -428,6 +444,7 @@ private:
     int _updateInterval = 0.0; /// Internal interval for PVOutput updates in seconds
 
     bool _started = false; /// Did we start
+    constexpr static const uint16_t START_RETRY_INTERVAL = 30; /// Interval in s between start attempts
 
     uint16_t _secondsPassed = 0; /// amount of seconds passed
 
