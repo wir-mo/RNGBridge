@@ -131,6 +131,11 @@ public:
 private:
     // Do not change the prefix, Home Assistant would create all entities again
     const String getDeviceID() { return String("rngbridge-") + deviceMAC; }
+    /// @brief Get the configured Home Assistant discovery topic or its default if empty
+    String getDiscoveryTopic() const
+    {
+        return mqttConfig.haDiscoveryTopic.isEmpty() ? String("homeassistant") : mqttConfig.haDiscoveryTopic;
+    }
     /// @brief Setup load control via MQTT
     ///
     /// Will subscribe control topics for each output and then register a callback for handling received messages

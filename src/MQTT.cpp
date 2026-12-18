@@ -145,7 +145,7 @@ void Mqtt::publishSensorDiscovery(const String& name, const String& id, const St
         autoConfig["ic"] = icon;
     }
 
-    const String topic = "homeassistant/sensor/" + deviceID + "/" + id + "/config";
+    const String topic = getDiscoveryTopic() + "/sensor/" + deviceID + "/" + id + "/config";
     publishJSON(topic, autoConfig, true);
 }
 
@@ -174,7 +174,7 @@ void Mqtt::publishSensorDiscovery(const String& name, const String& id, const St
         autoConfig["ic"] = icon;
     }
 
-    const String topic = "homeassistant/sensor/" + deviceID + "/" + id + "/config";
+    const String topic = getDiscoveryTopic() + "/sensor/" + deviceID + "/" + id + "/config";
     publishJSON(topic, autoConfig, true);
 }
 
@@ -202,7 +202,7 @@ void Mqtt::publishSwitchDiscovery(const String& name, const String& id, const St
         autoConfig["ic"] = icon;
     }
 
-    const String topic = "homeassistant/switch/" + deviceID + "/" + id + "/config";
+    const String topic = getDiscoveryTopic() + "/switch/" + deviceID + "/" + id + "/config";
     publishJSON(topic, autoConfig, true);
 }
 
