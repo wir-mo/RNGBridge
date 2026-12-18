@@ -15,11 +15,11 @@ void Mqtt::connect()
         return;
     }
 
-    lastConnectAttempt = millis();
-
     // Set last will and connect
     const bool connected = mqtt.connect(mqttConfig.id.c_str(), mqttConfig.user.c_str(), mqttConfig.password.c_str(),
         (mqttConfig.topic + "/lwt").c_str(), 2, true, DISCONNECTED);
+    // An attempt can block longer than the delay, so start counting afterwards
+    lastConnectAttempt = millis();
 
     HaDevice bla = device;
     bla.setUniqueId("");
