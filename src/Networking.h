@@ -49,6 +49,11 @@ public:
     void handleOTAUpload(
         AsyncWebServerRequest* request, const String& filename, size_t index, uint8_t* data, size_t len, bool final);
 
+    ///@brief Respond with the result of the upload after it was received completely
+    ///
+    ///@param request Request coming from webserver
+    void handleOTAResult(AsyncWebServerRequest* request);
+
     ///@brief Handle the index page
     ///@param request Request coming from webserver
     void handleIndex(AsyncWebServerRequest* request);
@@ -111,6 +116,9 @@ private:
     /// @brief Configure wifi for access point mode
     void startAccessPoint(bool persistent = true);
 
+    /// @brief Store the error of the updater
+    void setOTAError();
+
     /// @brief Initialize server and rest endpoints
     ///
     /// @param outputs Output control
@@ -124,6 +132,7 @@ private:
     AsyncEventSource es {"/events"}; /// EventSource for updating clients with live data
     bool isInitialized = false;
     bool restartESP = false; /// Restart ESP after config change
+    String otaError; /// Error of the last software upload
     RebootHandler _rebootHandler; /// Handler for restarting ESP and gracefully shutting down stuff
     // uint16_t reconnectBackoff = 1;
     // uint32_t lastReconnect = 0;

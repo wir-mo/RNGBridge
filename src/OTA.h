@@ -8,7 +8,9 @@
 #include "GUI.h"
 #include "RSTime.h"
 
-/// @brief Class for checking for software updates and in future for updating the software programatically
+/// @brief Class for checking for software updates
+///
+/// The update itself is downloaded by the UI and then uploaded to the device
 class OTA
 {
 public:
@@ -50,11 +52,9 @@ private:
 private:
     constexpr static const char* GHOTA_HOST = "api.github.com";
     constexpr static const uint16_t GHOTA_PORT = 443;
-    constexpr static const char* GHOTA_CONTENT_TYPE = "application/octet-stream";
 
     constexpr static const char* GHOTA_USER = "enwi";
-    constexpr static const char* GHOTA_REPO = "RNGBridge";
-    constexpr static const char* GHOTA_FILE = "RSBridge.bin";
+    constexpr static const char* GHOTA_REPO = "RNGBridgeDoc";
     constexpr static const bool GHOTA_ACCEPT_PRERELEASE = false;
 
     const char* _versionTag;

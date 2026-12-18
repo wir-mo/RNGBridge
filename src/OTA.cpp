@@ -1,5 +1,7 @@
 #include "OTA.h"
 
+#include "Version.h"
+
 OTA::OTA(const char* versionTag, GUI& gui, RSTime& time) : _versionTag(versionTag), _gui(gui), _time(time) { }
 
 String OTA::getNewSoftwareVersion()
@@ -11,6 +13,11 @@ String OTA::getNewSoftwareVersion()
     WiFiClientSecure client;
     // client.setCertStore(_certStore);
     client.setInsecure();
+    // The default buffers need more than 16kB, so use small ones if the server allows it
+    if (client.probeMaxFragmentLength(GHOTA_HOST, GHOTA_PORT, 1024))
+    {
+        client.setBufferSizes(1024, 512);
+    }
 
     if (!client.connect(GHOTA_HOST, GHOTA_PORT))
     {
@@ -53,11 +60,8 @@ String OTA::getNewSoftwareVersion()
     }
 
     const char* release_tag = doc["tag_name"];
-    // const char* release_name = doc["name"];
-    // TODO maybe also check if new tag is larger?
-    if (strcmp(release_tag, _versionTag) == 0)
+    if (!Version::isNewer(release_tag, _versionTag))
     {
-        // _lastError = "Already running latest release.";
         RS_DEBUGLN(F("[OTA] Already running latest release"));
         return "";
     }
@@ -71,21 +75,6 @@ String OTA::getNewSoftwareVersion()
 
     RS_DEBUGF("[OTA] Found new release: %s\n", release_tag);
     return release_tag;
-
-    // JsonArray assets = doc["assets"];
-    // for (auto asset : assets)
-    // {
-    //     const char* asset_type = asset["content_type"];
-    //     const char* asset_name = asset["name"];
-    //     if (strcmp(asset_type, GHOTA_CONTENT_TYPE) == 0 && strcmp(asset_name, GHOTA_FILE) == 0)
-    //     {
-    //         // _upgradeURL = asset["browser_download_url"].as<String>();
-    //         return "";
-    //     }
-    // }
-
-    // // _lastError = "No valid binary found for latest release.";
-    // return "";
 }
 
 void OTA::loop()
