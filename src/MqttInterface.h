@@ -19,7 +19,7 @@ public:
     ///
     /// @param name Sensor name
     /// @param id Unique sensor identifier
-    /// @param deviceClass Sensor device class
+    /// @param deviceClass Sensor device class or empty if there is no matching one
     /// @param unit Sensor unit (e.g. `°C`, `%`, `W`, etc.)
     /// @param stateClass Sensor state class
     /// @param valueTemplate Template for sensor value

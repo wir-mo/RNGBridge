@@ -72,7 +72,7 @@ public:
 
     /// @brief Set a callback for publishing the Home Assistant discovery messages of the current device
     ///
-    /// @param publisher Called after every connect if discovery is enabled
+    /// @param publisher Called with the first data after every connect if discovery is enabled
     void setDiscoveryPublisher(std::function<void(MqttInterface&)> publisher) { discoveryPublisher = publisher; }
 
     void connect();
@@ -158,5 +158,6 @@ private:
     WiFiClient espClient;
     PubSubClient mqtt;
     std::function<void(MqttInterface&)> discoveryPublisher; /// Publishes discovery messages of the device
+    bool discoveryPending = false; /// Discovery messages need to be published with the next data
     uint32_t lastUpdate = 0; /// last time in seconds we updated
 }; // class MQTT

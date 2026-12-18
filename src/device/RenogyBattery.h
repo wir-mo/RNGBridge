@@ -297,54 +297,15 @@ public:
     void publishHaDiscovery(MqttInterface& mqtt) const override
     {
         // Battery related
-        mqtt.publishSensorDiscovery("Cell 1 Voltage", "c1v", "voltage", "V", "measurement", "{{value_json.c1.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 1 Temperature", "c1t", "temperature", "°C", "measurement", "{{value_json.c1.te}}");
-        mqtt.publishSensorDiscovery("Cell 2 Voltage", "c2v", "voltage", "V", "measurement", "{{value_json.c2.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 2 Temperature", "c2t", "temperature", "°C", "measurement", "{{value_json.c2.te}}");
-        mqtt.publishSensorDiscovery("Cell 3 Voltage", "c3v", "voltage", "V", "measurement", "{{value_json.c3.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 3 Temperature", "c3t", "temperature", "°C", "measurement", "{{value_json.c3.te}}");
-        mqtt.publishSensorDiscovery("Cell 4 Voltage", "c4v", "voltage", "V", "measurement", "{{value_json.c4.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 4 Temperature", "c4t", "temperature", "°C", "measurement", "{{value_json.c4.te}}");
-        mqtt.publishSensorDiscovery("Cell 5 Voltage", "c5v", "voltage", "V", "measurement", "{{value_json.c5.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 5 Temperature", "c5t", "temperature", "°C", "measurement", "{{value_json.c5.te}}");
-        mqtt.publishSensorDiscovery("Cell 6 Voltage", "c6v", "voltage", "V", "measurement", "{{value_json.c6.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 6 Temperature", "c6t", "temperature", "°C", "measurement", "{{value_json.c6.te}}");
-        mqtt.publishSensorDiscovery("Cell 7 Voltage", "c7v", "voltage", "V", "measurement", "{{value_json.c7.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 7 Temperature", "c7t", "temperature", "°C", "measurement", "{{value_json.c7.te}}");
-        mqtt.publishSensorDiscovery("Cell 8 Voltage", "c8v", "voltage", "V", "measurement", "{{value_json.c8.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 8 Temperature", "c8t", "temperature", "°C", "measurement", "{{value_json.c8.te}}");
-        mqtt.publishSensorDiscovery("Cell 9 Voltage", "c9v", "voltage", "V", "measurement", "{{value_json.c9.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 9 Temperature", "c9t", "temperature", "°C", "measurement", "{{value_json.c9.te}}");
-        mqtt.publishSensorDiscovery("Cell 10 Voltage", "c10v", "voltage", "V", "measurement", "{{value_json.c10.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 10 Temperature", "c10t", "temperature", "°C", "measurement", "{{value_json.c10.te}}");
-        mqtt.publishSensorDiscovery("Cell 11 Voltage", "c11v", "voltage", "V", "measurement", "{{value_json.c11.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 11 Temperature", "c11t", "temperature", "°C", "measurement", "{{value_json.c11.te}}");
-        mqtt.publishSensorDiscovery("Cell 12 Voltage", "c12v", "voltage", "V", "measurement", "{{value_json.c12.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 12 Temperature", "c12t", "temperature", "°C", "measurement", "{{value_json.c12.te}}");
-        mqtt.publishSensorDiscovery("Cell 13 Voltage", "c13v", "voltage", "V", "measurement", "{{value_json.c13.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 13 Temperature", "c13t", "temperature", "°C", "measurement", "{{value_json.c13.te}}");
-        mqtt.publishSensorDiscovery("Cell 14 Voltage", "c14v", "voltage", "V", "measurement", "{{value_json.c14.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 14 Temperature", "c14t", "temperature", "°C", "measurement", "{{value_json.c14.te}}");
-        mqtt.publishSensorDiscovery("Cell 15 Voltage", "c15v", "voltage", "V", "measurement", "{{value_json.c15.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 15 Temperature", "c15t", "temperature", "°C", "measurement", "{{value_json.c15.te}}");
-        mqtt.publishSensorDiscovery("Cell 16 Voltage", "c16v", "voltage", "V", "measurement", "{{value_json.c16.vo}}");
-        mqtt.publishSensorDiscovery(
-            "Cell 16 Temperature", "c16t", "temperature", "°C", "measurement", "{{value_json.c16.te}}");
+        for (uint16_t i = 1; i <= _data.cellCount && i <= 16; ++i)
+        {
+            const String name = "Cell " + String(i);
+            const String id = "c" + String(i);
+            mqtt.publishSensorDiscovery(
+                name + " Voltage", id + "v", "voltage", "V", "measurement", "{{value_json." + id + ".vo}}");
+            mqtt.publishSensorDiscovery(
+                name + " Temperature", id + "t", "temperature", "°C", "measurement", "{{value_json." + id + ".te}}");
+        }
 
         mqtt.publishSensorDiscovery(
             "Ambient Temperature 1", "a1te", "temperature", "°C", "measurement", "{{value_json.a1te}}");
@@ -359,13 +320,13 @@ public:
         mqtt.publishSensorDiscovery(
             "BMS Temperature", "bmste", "temperature", "°C", "measurement", "{{value_json.bmste}}");
 
-        mqtt.publishSensorDiscovery("Cycles", "cy", "none", "cycles", "measurement", "{{value_json.cy}}");
+        mqtt.publishSensorDiscovery("Cycles", "cy", "", "cycles", "total_increasing", "{{value_json.cy}}");
 
         mqtt.publishSensorDiscovery("Current", "cu", "current", "A", "measurement", "{{value_json.cu}}");
         mqtt.publishSensorDiscovery("Voltage", "vo", "voltage", "V", "measurement", "{{value_json.vo}}");
 
-        mqtt.publishSensorDiscovery("Remaining", "rem", "energy", "Wh", "measurement", "{{value_json.rem}}");
-        mqtt.publishSensorDiscovery("Total", "tot", "energy", "Wh", "measurement", "{{value_json.tot}}");
+        mqtt.publishSensorDiscovery("Remaining", "rem", "", "Ah", "measurement", "{{value_json.rem}}");
+        mqtt.publishSensorDiscovery("Total", "tot", "", "Ah", "measurement", "{{value_json.tot}}");
 
         mqtt.publishSensorDiscovery(
             "Charge Voltage Limit", "chlimvo", "voltage", "V", "measurement", "{{value_json.chlim.vo}}");
