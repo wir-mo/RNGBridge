@@ -70,6 +70,11 @@ public:
 
     Mqtt(Mqtt&&) = delete;
 
+    /// @brief Set a callback for publishing the Home Assistant discovery messages of the current device
+    ///
+    /// @param publisher Called after every connect if discovery is enabled
+    void setDiscoveryPublisher(std::function<void(MqttInterface&)> publisher) { discoveryPublisher = publisher; }
+
     void connect();
 
     void disconnect();
@@ -121,7 +126,8 @@ public:
     bool splitData() const { return mqttConfig.split; }
 
 private:
-    const String getDeviceID() { return String("rsbridge-") + deviceMAC; }
+    // Do not change the prefix, Home Assistant would create all entities again
+    const String getDeviceID() { return String("rngbridge-") + deviceMAC; }
     /// @brief Setup load control via MQTT
     ///
     /// Will subscribe control topics for each output and then register a callback for handling received messages
@@ -143,5 +149,6 @@ private:
     OutputControl& outputs;
     WiFiClient espClient;
     PubSubClient mqtt;
+    std::function<void(MqttInterface&)> discoveryPublisher; /// Publishes discovery messages of the device
     uint32_t lastUpdate = 0; /// last time in seconds we updated
 }; // class MQTT
