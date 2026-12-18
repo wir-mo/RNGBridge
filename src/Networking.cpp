@@ -3,7 +3,7 @@
 #include "GUI.h"
 #include "favicon.ico.gz.h"
 
-#include "RNGBridgeUI/cpp/build.html.gz.h"
+#include "RNGBridgeUI/cpp/index.html.gz.h"
 
 void Networking::initWifi()
 {
@@ -180,7 +180,7 @@ void Networking::handleOTAUpload(
 void Networking::handleIndex(AsyncWebServerRequest* request)
 {
     AsyncWebServerResponse* response
-        = request->beginResponse_P(200, F("text/html"), build_html_gz_start, build_html_gz_size);
+        = request->beginResponse_P(200, F("text/html"), index_html_gz_start, index_html_gz_size);
     response->addHeader(F("Content-Encoding"), F("gzip"));
     request->send(response);
 }
