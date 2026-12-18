@@ -57,7 +57,7 @@ private:
     const char* icon;
 };
 
-class Mqtt : public MqttInterface, Observerable<String>
+class Mqtt : public MqttInterface, public Observerable<String>
 {
 public:
     Mqtt(const MqttConfig& mqttConfig, OutputControl& outputs)
