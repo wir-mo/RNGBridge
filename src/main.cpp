@@ -125,6 +125,12 @@ void changeDeviceType(const DeviceType type)
         {
             mqtt = std::make_unique<Mqtt>(mqttConfig, *outputs);
             mqtt->observe([](const String& status) { gui.updateMQTTStatus(status); });
+            mqtt->setDiscoveryPublisher([](MqttInterface& publish) {
+                if (rsDevice)
+                {
+                    rsDevice->publishHaDiscovery(publish);
+                }
+            });
             mqtt->connect();
         }
         else

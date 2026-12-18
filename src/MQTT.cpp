@@ -31,8 +31,10 @@ void Mqtt::connect()
 
     setupLoadControl();
 
-    if (mqttConfig.hadiscovery)
-    { }
+    if (mqttConfig.hadiscovery && discoveryPublisher)
+    {
+        discoveryPublisher(*this);
+    }
 }
 
 void Mqtt::disconnect()
