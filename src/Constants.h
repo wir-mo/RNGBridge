@@ -31,7 +31,7 @@
 
 // Note version is made up of
 // Major Changes . New Features . Bugfixes (aka major.minor.bug)
-constexpr static const char* SOFTWARE_VERSION = "2.12.0";
+constexpr static const char* SOFTWARE_VERSION = "2.13.0-beta1";
 constexpr static const char* MODEL = "RSBridge";
 
 extern const char* CONNECTED PROGMEM;
