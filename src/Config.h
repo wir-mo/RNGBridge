@@ -182,6 +182,7 @@ enum class DeviceType
     renogy,
     renogyBattery,
     epever,
+    renogyInverter,
 };
 
 static const String DeviceTypeToString(const DeviceType type)
@@ -196,6 +197,8 @@ static const String DeviceTypeToString(const DeviceType type)
         return "renogyBattery";
     case DeviceType::epever:
         return "epever";
+    case DeviceType::renogyInverter:
+        return "renogyInverter";
     // case DeviceType::None:
     default:
         return "none";
@@ -215,6 +218,10 @@ static DeviceType StringToDeviceType(const String& str)
     if (str.equals("epever"))
     {
         return DeviceType::epever;
+    }
+    if (str.equals("renogyInverter"))
+    {
+        return DeviceType::renogyInverter;
     }
     if (str.equals("dummy"))
     {

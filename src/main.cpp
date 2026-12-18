@@ -15,6 +15,7 @@
 #include "device/RSDevice.h"
 #include "device/Renogy.h"
 #include "device/RenogyBattery.h"
+#include "device/RenogyInverter.h"
 
 // 60 requests per hour.
 // 300 requests per hour in donation mode.
@@ -72,6 +73,9 @@ void changeDeviceType(const DeviceType type)
         break;
     case DeviceType::epever:
         rsDevice = std::make_shared<Epever>(Serial, deviceConfig.address);
+        break;
+    case DeviceType::renogyInverter:
+        rsDevice = std::make_shared<RenogyInverter>(Serial, deviceConfig.address);
         break;
 
     default:
@@ -194,6 +198,13 @@ void setup()
     // {
     config.initConfig();
     // }
+
+    networking.setDiagnosticsProvider([](JsonDocument& json) {
+        if (rsDevice)
+        {
+            rsDevice->getDiagnostics(json);
+        }
+    });
 
     changeDeviceType(config.getDeviceConfig().type);
 
