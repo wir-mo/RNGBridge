@@ -124,7 +124,7 @@ void changeDeviceType(const DeviceType type)
         if (mqttConfig.enabled)
         {
             mqtt = std::make_unique<Mqtt>(mqttConfig, *outputs);
-            // mqtt->observe([](const String& status) { gui.updateMQTTStatus(status); });
+            mqtt->observe([](const String& status) { gui.updateMQTTStatus(status); });
             mqtt->connect();
         }
         else
