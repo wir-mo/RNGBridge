@@ -1,3 +1,5 @@
+# Builds the firmware and prepares a release in RNGBridgeDoc, see "Releasing" in the README
+
 # Workflow name, visible on GitHub UI.
 name: release
 
@@ -7,8 +9,17 @@ on:
     tags:
       - '*.*.*'
 
+concurrency: release
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ github.ref_name }}
+  DOC_REPOSITORY: enwi/RNGBridgeDoc
+
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,6 +30,44 @@ jobs:
         with:
           token: ${{ secrets.GH_PAT }}
           submodules: true
+
+      # Everything that can go wrong should do so before anything is published
+      - name: Check version
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Tag '$VERSION' needs to look like 2.13.0 or 2.13.0-beta1, without a leading v"
+            exit 1
+          fi
+          software=$(sed -nE 's/.*SOFTWARE_VERSION = "([^"]*)".*/\1/p' src/Constants.h)
+          if [ "$software" != "$VERSION" ]; then
+            echo "::error::Tag is '$VERSION', but SOFTWARE_VERSION in src/Constants.h is '$software'"
+            exit 1
+          fi
+          releases=$(gh api --paginate "repos/$DOC_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -Fxq -- "$VERSION" <<< "$releases"; then
+            echo "::error::$DOC_REPOSITORY already has a release or draft for $VERSION, delete it first to try again"
+            exit 1
+          fi
+
+      # Build the UI from source, so the release never contains an outdated one
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/RNGBridgeUI/package-lock.json
+      - name: Build UI
+        working-directory: src/RNGBridgeUI
+        run: |
+          npm ci
+          npm run build
+          cp dist/index.html cpp/index.html
+          cd cpp
+          gzip -9 -n -f index.html
+          python3 ../tools/bin2c.py --progmem index.html.gz
+          rm index.html.gz
+
       - uses: actions/cache@v4
         with:
           path: |
@@ -37,10 +86,42 @@ jobs:
 
       # Build
       - name: Build PlatformIO Project
-        run: pio run
+        run: pio run -e d1_mini
 
-      # Create a release with binary file
-      - name: Release
-        uses: softprops/action-gh-release@v2
+      - name: Checkout documentation
+        uses: actions/checkout@v4
         with:
-          files: .pio/build/d1_mini/firmware.bin
+          repository: ${{ env.DOC_REPOSITORY }}
+          token: ${{ secrets.GH_PAT }}
+          path: doc
+
+      # The UI downloads this file, because browsers are not allowed to read files attached to a release
+      - name: Commit binary to documentation
+        id: commit
+        working-directory: doc
+        run: |
+          mkdir -p webinstaller/firmware
+          cp ../.pio/build/d1_mini/firmware.bin webinstaller/firmware/RNGBridge.bin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add webinstaller/firmware/RNGBridge.bin
+          git diff --cached --quiet || git commit -m "Add firmware $VERSION"
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Publishing the draft creates the tag on the commit from above
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          COMMIT: ${{ steps.commit.outputs.sha }}
+        run: |
+          # File name used by the download link of version 2.12.0 and older
+          cp .pio/build/d1_mini/firmware.bin RNGBridge.ino.bin
+          options=()
+          if [[ "$VERSION" == *-* ]]; then
+            options+=(--prerelease)
+          fi
+          notes=$'## Breaking Changes 🛠\n- None\n\n## Changes 🔃\n- \n\n## Bugfixes 🎉\n- '
+          url=$(gh release create "$VERSION" RNGBridge.ino.bin --repo "$DOC_REPOSITORY" --target "$COMMIT" \
+            --title "$VERSION" --notes "$notes" --draft "${options[@]}")
+          echo "Draft created, add the release notes and publish it: $url" >> "$GITHUB_STEP_SUMMARY"

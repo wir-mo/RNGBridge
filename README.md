@@ -113,11 +113,31 @@ The web interface is already included as `src/RNGBridgeUI/cpp/index.html.gz.h`. 
 5. Add it to `deviceOptions` in `src/RNGBridgeUI/src/App.vue`
 
 ### Releasing
-1. Change `SOFTWARE_VERSION` in `src/Constants.h`. It has to match the tag, for example `2.13.0`
-2. Push the tag, GitHub Actions then creates a release containing `firmware.bin`
-3. Commit this file to [RNGBridgeDoc](https://github.com/enwi/RNGBridgeDoc) as `webinstaller/firmware/RNGBridge.bin`
-4. Create a release with the same tag in RNGBridgeDoc **after** that commit. The UI lists these releases and downloads the
-   file as it was at the tag
+1. Update the `src/RNGBridgeUI` submodule, if the web interface changed
+2. Set `SOFTWARE_VERSION` in `src/Constants.h`, for example to `2.13.0`, commit and push
+3. Push a tag with exactly the same version, without a leading `v`
+
+   ```shell
+   git tag 2.13.0
+   git push origin 2.13.0
+   ```
+4. Wait for the [release workflow](https://github.com/wir-mo/RNGBridge/actions/workflows/release.yml). It builds
+   everything, commits the binary to [RNGBridgeDoc](https://github.com/enwi/RNGBridgeDoc) and creates a draft release
+5. Open the [draft](https://github.com/enwi/RNGBridgeDoc/releases), write the release notes and publish it. Do not change
+   the tag or the target of the draft
+
+Nothing is visible to users before the draft is published. From then on the web interface and the web installer offer the
+new version, neither needs to be changed for it. Versions like `2.13.0-beta1` become a pre-release, which can be selected
+in the web interface but is neither announced as an update nor used by the web installer.
+
+If the workflow fails, nothing has to be cleaned up unless a draft already exists. Fix the problem, then move the tag:
+
+```shell
+git tag -f 2.13.0
+git push -f origin 2.13.0
+```
+
+The workflow needs the secret `GH_PAT`, a token with read and write access to the contents of RNGBridgeDoc.
 
 ## License
 [GPL-3.0](LICENSE)
