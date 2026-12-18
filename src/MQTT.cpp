@@ -132,7 +132,7 @@ void Mqtt::publishSensorDiscovery(const String& name, const String& id, const St
     const String deviceID = getDeviceID();
     addDeviceInfo(autoConfig, deviceID);
 
-    autoConfig["name"] = deviceID + " " + name;
+    autoConfig["name"] = name; // Home Assistant adds the device name
     autoConfig["uniq_id"] = deviceID + "_" + id;
     autoConfig["~"] = mqttConfig.topic;
     autoConfig["avty_t"] = "~/lwt";
@@ -161,7 +161,7 @@ void Mqtt::publishSensorDiscovery(const String& name, const String& id, const St
     autoConfig["unit_of_meas"] = unit;
     autoConfig["stat_cla"] = stateClass;
 
-    autoConfig["name"] = deviceID + " " + name;
+    autoConfig["name"] = name; // Home Assistant adds the device name
     autoConfig["uniq_id"] = deviceID + "_" + id;
     autoConfig["~"] = mqttConfig.topic;
     autoConfig["avty_t"] = "~/lwt";
@@ -185,7 +185,7 @@ void Mqtt::publishSwitchDiscovery(const String& name, const String& id, const St
     const String deviceID = getDeviceID();
     addDeviceInfo(autoConfig, deviceID);
 
-    autoConfig["name"] = deviceID + " " + name;
+    autoConfig["name"] = name; // Home Assistant adds the device name
     autoConfig["uniq_id"] = deviceID + "_" + id;
     autoConfig["~"] = mqttConfig.topic;
     autoConfig["avty_t"] = "~/lwt";
