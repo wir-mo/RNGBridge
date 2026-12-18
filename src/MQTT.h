@@ -81,7 +81,10 @@ public:
 
     void loop();
 
-    void publishData();
+    /// @brief Publish the current state if the configured interval has passed
+    ///
+    /// @return true if the interval has passed, false if not
+    bool publishData();
 
     void publishSub(const char* topic, const char* value, const bool retain = false) override
     {
