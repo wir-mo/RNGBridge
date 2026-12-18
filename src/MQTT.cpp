@@ -88,22 +88,24 @@ void Mqtt::setupLoadControl()
         data[size] = '\0';
 
         const bool enable = strstr((char*)(data), "true") != nullptr;
-        if (strstr(topic, "ol"))
+        // Only compare the end, as the configured part of the topic could contain any of these
+        const String name = String(topic).substring(mqttConfig.topic.length());
+        if (name == "/ol")
         {
             // Serial.println("Control load");
             outputs.enableLoad(enable);
         }
-        else if (strstr(topic, "o1"))
+        else if (name == "/o1")
         {
             // Serial.println("Control out1");
             outputs.enableOut1(enable);
         }
-        else if (strstr(topic, "o2"))
+        else if (name == "/o2")
         {
             // Serial.println("Control out2");
             outputs.enableOut2(enable);
         }
-        else if (strstr(topic, "o3"))
+        else if (name == "/o3")
         {
             // Serial.println("Control out3");
             outputs.enableOut3(enable);
