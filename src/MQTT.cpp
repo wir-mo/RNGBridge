@@ -31,10 +31,8 @@ void Mqtt::connect()
 
     setupLoadControl();
 
-    if (mqttConfig.hadiscovery && discoveryPublisher)
-    {
-        discoveryPublisher(*this);
-    }
+    // Sent with the next data, because it can depend on the connected device
+    discoveryPending = mqttConfig.hadiscovery;
 }
 
 void Mqtt::disconnect()
@@ -65,6 +63,12 @@ void Mqtt::loop()
 
 bool Mqtt::publishData()
 {
+    if (discoveryPending && discoveryPublisher && mqtt.connected())
+    {
+        discoveryPending = false;
+        discoveryPublisher(*this);
+    }
+
     const uint32_t timeS = millis() / 1000;
     if (timeS - lastUpdate < mqttConfig.interval)
     {
@@ -157,7 +161,10 @@ void Mqtt::publishSensorDiscovery(const String& name, const String& id, const St
     const String deviceID = getDeviceID();
     addDeviceInfo(autoConfig, deviceID);
 
-    autoConfig["dev_cla"] = deviceClass;
+    if (!deviceClass.isEmpty())
+    {
+        autoConfig["dev_cla"] = deviceClass;
+    }
     autoConfig["unit_of_meas"] = unit;
     autoConfig["stat_cla"] = stateClass;
 
