@@ -77,6 +77,9 @@ void Networking::initServer(OutputControl& outputs)
         });
     server.addHandler(handlerControl);
 
+    // Handle raw device data
+    server.on("/api/diagnostics", HTTP_GET, [this](AsyncWebServerRequest* r) { handleDiagnosticsApiGet(r); });
+
     // Handle state
     server.on("/api/state", HTTP_GET, [this](AsyncWebServerRequest* r) { handleStateApiGet(r); });
 
@@ -320,6 +323,20 @@ void Networking::handleRenogyApi(AsyncWebServerRequest* request, JsonVariant& js
     AsyncWebServerResponse* response
         = request->beginResponse(400, "text/plain", "JSON does not contain `load`, `out1`, `out2` or `out3` key");
     request->send(response);
+}
+
+void Networking::handleDiagnosticsApiGet(AsyncWebServerRequest* request)
+{
+    JsonDocument json;
+    json["version"] = SOFTWARE_VERSION;
+    json["type"] = DeviceTypeToString(config.getDeviceConfig().type);
+    if (_diagnosticsProvider)
+    {
+        _diagnosticsProvider(json);
+    }
+    String buffer;
+    serializeJson(json, buffer);
+    request->send(200, "application/json", buffer);
 }
 
 void Networking::handleStateApiGet(AsyncWebServerRequest* request)

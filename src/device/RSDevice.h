@@ -54,6 +54,8 @@ public:
     /// @brief Return the latest PVOutput-compatible controller telemetry.
     virtual PVOutputData getPVOutputData() const { return {}; }
     virtual void updateUI(JsonDocument& json) const = 0;
+    /// @brief Add raw device data that helps with supporting new models
+    virtual void getDiagnostics(JsonDocument&) const { }
     virtual void publishHaDiscovery(MqttInterface& publish) const = 0;
     virtual void publishIndividualMqttData(MqttInterface& publish) const = 0;
 

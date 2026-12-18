@@ -21,6 +21,7 @@ class Networking
 {
 public:
     typedef std::function<void()> RebootHandler;
+    typedef std::function<void(JsonDocument&)> DiagnosticsProvider;
 
 public:
     ///@brief Static class has no constructor
@@ -76,6 +77,11 @@ public:
     ///@param outputs Control for all outputs including renogy
     void handleRenogyApi(AsyncWebServerRequest* request, JsonVariant& json, OutputControl& outputs);
 
+    ///@brief Handle the diagnostics GET api
+    ///
+    ///@param request Request coming from webserver
+    void handleDiagnosticsApiGet(AsyncWebServerRequest* request);
+
     ///@brief Handle the status GET api
     ///
     ///@param request Request coming from webserver
@@ -97,6 +103,11 @@ public:
     ///
     ///@param handler RebootHandler
     void setRebootHandler(RebootHandler handler);
+
+    ///@brief Set a provider for raw device data
+    ///
+    ///@param provider DiagnosticsProvider
+    void setDiagnosticsProvider(DiagnosticsProvider provider) { _diagnosticsProvider = provider; }
 
 private:
     /// @brief Callback used for captive portal webserver
@@ -134,6 +145,7 @@ private:
     bool restartESP = false; /// Restart ESP after config change
     String otaError; /// Error of the last software upload
     RebootHandler _rebootHandler; /// Handler for restarting ESP and gracefully shutting down stuff
+    DiagnosticsProvider _diagnosticsProvider; /// Provider for raw device data
     // uint16_t reconnectBackoff = 1;
     // uint32_t lastReconnect = 0;
 
