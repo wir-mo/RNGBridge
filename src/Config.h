@@ -177,7 +177,7 @@ struct OutputConfig
 
 enum class DeviceType
 {
-    none,
+    automatic, /// Identify the connected device
     dummy,
     renogy,
     renogyBattery,
@@ -199,9 +199,9 @@ static const String DeviceTypeToString(const DeviceType type)
         return "epever";
     case DeviceType::renogyInverter:
         return "renogyInverter";
-    // case DeviceType::None:
+    // case DeviceType::automatic:
     default:
-        return "none";
+        return "auto";
     }
 }
 
@@ -227,7 +227,8 @@ static DeviceType StringToDeviceType(const String& str)
     {
         return DeviceType::dummy;
     }
-    return DeviceType::none;
+    // Also used for unknown types, for example after installing an older version
+    return DeviceType::automatic;
 }
 
 struct DeviceConfig

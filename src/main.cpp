@@ -10,6 +10,7 @@
 #include "PVOutput.h"
 #include "RSTime.h"
 
+#include "device/AutoDetect.h"
 #include "device/Dummy.h"
 #include "device/Epever.h"
 #include "device/RSDevice.h"
@@ -78,7 +79,16 @@ void changeDeviceType(const DeviceType type)
         rsDevice = std::make_shared<RenogyInverter>(Serial, deviceConfig.address);
         break;
 
+    // case DeviceType::automatic:
     default:
+        rsDevice = std::make_shared<AutoDetect>(Serial, [](const DeviceType type, const uint8_t address) {
+            DeviceConfig& deviceConfig = config.getDeviceConfig();
+            deviceConfig.type = type;
+            deviceConfig.address = address;
+            config.saveConfig();
+            // The web server references the current device, so it can't be replaced while running
+            ESP.restart();
+        });
         break;
     }
     gui.json["ver"] = SOFTWARE_VERSION;
