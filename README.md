@@ -24,7 +24,14 @@ The device type is selected in the web interface under `Settings > Device`.
 | Renogy battery                     | Smart lithium batteries                                            |
 | Epever controller                  | Tracer and XTRA                                                    |
 | Renogy inverter (**experimental**) | Read only, see [below](#renogy-inverters)                          |
+| Auto detect                        | Default, identifies the devices above and then selects the matching type |
 | Dummy                              | Generates test data, no device needed                              |
+
+### Auto detection
+A new device looks for a connected device until it finds one, saves its type and address and restarts. Use
+`Settings > Device > Detect device` to do this again, for example after connecting a different device. Select the type
+manually if there are multiple devices on the same RS485 bus or if nothing is found. `http://<ip>/api/diagnostics` shows
+what was received while searching.
 
 See the [compatibility list](https://github.com/enwi/RNGBridgeDoc/blob/main/controllers.md) for tested models and the
 hardware version they need.
@@ -66,7 +73,7 @@ You can always select a downloaded binary under `Manual update` instead.
 | `POST` | `/api/control`     | Control outputs, for example `{"load": true, "out1": false}`                       |
 | `GET`  | `/api/config`      | Read the configuration                                                             |
 | `POST` | `/api/config`      | Change the configuration, restarts the device                                      |
-| `GET`  | `/api/diagnostics` | Raw registers of the connected device (currently only inverters)                   |
+| `GET`  | `/api/diagnostics` | Raw registers of the connected device (inverters and auto detection)                |
 | `POST` | `/ota`             | Upload a software binary as `multipart/form-data`, restarts the device             |
 | `GET`  | `/events`          | Live data as server-sent events                                                    |
 
@@ -102,7 +109,8 @@ The web interface is already included as `src/RNGBridgeUI/cpp/index.html.gz.h`. 
 1. Create a class in `src/device` which implements `RSDevice`, `Renogy.h` is a good starting point
 2. Add it to `DeviceType` and its string conversions in `src/Config.h`
 3. Create it in `changeDeviceType` in `src/main.cpp`
-4. Add it to `deviceOptions` in `src/RNGBridgeUI/src/App.vue`
+4. Add a request which identifies it to `src/device/AutoDetect.h`, if possible
+5. Add it to `deviceOptions` in `src/RNGBridgeUI/src/App.vue`
 
 ### Releasing
 1. Change `SOFTWARE_VERSION` in `src/Constants.h`. It has to match the tag, for example `2.13.0`

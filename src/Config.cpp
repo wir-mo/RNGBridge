@@ -485,10 +485,9 @@ bool DeviceConfig::tryUpdate(const JsonObjectConst& object)
 
 void DeviceConfig::setDefaultConfig()
 {
-    // A fresh device must boot into a usable configuration.  The dummy
-    // implementation keeps networking and the setup UI available until a
-    // physical device is selected.
-    type = DeviceType::dummy;
+    // A fresh device must boot into a usable configuration. Networking and the setup UI are available while the
+    // connected device is being identified.
+    type = DeviceType::automatic;
     address = 0xFF;
     name = MODEL;
     load.setDefaultConfig();
