@@ -63,16 +63,18 @@ void Mqtt::loop()
     }
 }
 
-void Mqtt::publishData()
+bool Mqtt::publishData()
 {
     const uint32_t timeS = millis() / 1000;
-    if (timeS - lastUpdate >= mqttConfig.interval)
+    if (timeS - lastUpdate < mqttConfig.interval)
     {
-        lastUpdate = timeS;
-
-        const String topic = mqttConfig.topic + "/state";
-        publishLarge(topic.c_str(), GUI::status.c_str(), true);
+        return false;
     }
+    lastUpdate = timeS;
+
+    const String topic = mqttConfig.topic + "/state";
+    publishLarge(topic.c_str(), GUI::status.c_str(), true);
+    return true;
 }
 
 void Mqtt::setupLoadControl()

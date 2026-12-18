@@ -169,13 +169,9 @@ void changeDeviceType(const DeviceType type)
 
         rsDevice->updateUI(gui.json);
 
-        if (mqtt)
+        if (mqtt && mqtt->publishData() && mqtt->splitData())
         {
-            mqtt->publishData();
-            if (mqtt->splitData())
-            {
-                rsDevice->publishIndividualMqttData(*mqtt);
-            }
+            rsDevice->publishIndividualMqttData(*mqtt);
         }
     });
 
