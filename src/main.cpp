@@ -77,6 +77,7 @@ void changeDeviceType(const DeviceType type)
     default:
         break;
     }
+    gui.json["ver"] = SOFTWARE_VERSION;
     gui.json["t"] = DeviceTypeToString(type);
 
     if (!rsDevice)

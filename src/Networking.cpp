@@ -60,7 +60,7 @@ void Networking::initServer(OutputControl& outputs)
 
     // Handle binary software updates
     server.on(
-        "/ota", HTTP_POST, [](AsyncWebServerRequest* request) { request->send(200); },
+        "/ota", HTTP_POST, [this](AsyncWebServerRequest* request) { handleOTAResult(request); },
         [this](AsyncWebServerRequest* request, const String& filename, size_t index, uint8_t* data, size_t len,
             bool final) { handleOTAUpload(request, filename, index, data, len, final); });
 
@@ -136,6 +136,12 @@ void Networking::handleOTAUpload(
     if (!index)
     {
         RS_DEBUGLN(F("[OTA] UploadStart"));
+        otaError.clear();
+        if (Update.isRunning())
+        {
+            // A previous upload was aborted, without this no update is possible until the next restart
+            Update.end();
+        }
 // calculate sketch space required for the update, for ESP32 use the max constant
 #if defined(ESP32)
         if (!Update.begin(UPDATE_SIZE_UNKNOWN))
@@ -145,21 +151,26 @@ void Networking::handleOTAUpload(
 #endif
         {
             // start with max available size
-            Update.printError(RS_DEBUG_SERIAL);
+            setOTAError();
         }
 #if defined(ESP8266)
         Update.runAsync(true);
 #endif
     }
 
-    if (len)
+    if (len && otaError.isEmpty())
     {
         const size_t written = Update.write(data, len);
+        if (written != len)
+        {
+            setOTAError();
+            return;
+        }
         es.send(String(index + written, 10).c_str(), "ota");
     }
 
     // if the final flag is set then this is the last frame of data
-    if (final)
+    if (final && otaError.isEmpty())
     {
         if (Update.end(true))
         {
@@ -167,14 +178,31 @@ void Networking::handleOTAUpload(
             RS_DEBUGLN(F("[OTA] Update Success, \nRebooting..."));
             restartESP = true;
         }
-#ifdef RS_DEBUG_SERIAL
         else
         {
-
-            Update.printError(RS_DEBUG_SERIAL);
+            setOTAError();
         }
-#endif
     }
+}
+
+void Networking::setOTAError()
+{
+    otaError = Update.getErrorString();
+    if (otaError.isEmpty())
+    {
+        otaError = F("Unknown error");
+    }
+    RS_DEBUGF("[OTA] Update failed: %s\n", otaError.c_str());
+}
+
+void Networking::handleOTAResult(AsyncWebServerRequest* request)
+{
+    if (restartESP)
+    {
+        request->send(200, "text/plain", "OK");
+        return;
+    }
+    request->send(500, "text/plain", otaError.isEmpty() ? String(F("No software received")) : otaError);
 }
 
 void Networking::handleIndex(AsyncWebServerRequest* request)
