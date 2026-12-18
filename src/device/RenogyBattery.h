@@ -271,10 +271,10 @@ public:
         }
 
         json["a1te"] = _data.ambientTemperature[0];
-        json["a2te"] = _data.ambientTemperature[2];
+        json["a2te"] = _data.ambientTemperature[1];
 
         json["h1te"] = _data.heaterTemperature[0];
-        json["h2te"] = _data.heaterTemperature[2];
+        json["h2te"] = _data.heaterTemperature[1];
 
         json["bmste"] = _data.bmsTemperature;
 
@@ -431,7 +431,7 @@ public:
         switch (type)
         {
         case InputType::bsoc:
-            return uint8_t(_data.remaining / _data.total) * 100;
+            return _data.total > 0 ? 100.0f * _data.remaining / _data.total : 0;
         case InputType::bvoltage:
             return _data.voltage;
         case InputType::btemp:
